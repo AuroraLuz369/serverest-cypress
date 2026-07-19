@@ -1,0 +1,18 @@
+{
+  "name": "serverest-cypress",
+  "version": "1.0.0",
+  "description": "Suíte de automação de testes E2E e de API para a aplicação ServeRest, construída com Cypress e JavaScript.",
+  "author": "AuroraLuz369",
+  "license": "MIT",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "test": "cypress run",
+    "test:api": "cypress run --spec \"cypress/e2e/api/**/*.cy.js\"",
+    "test:ui": "cypress run --spec \"cypress/e2e/ui/**/*.cy.js\""
+  },
+  "devDependencies": {
+    "@faker-js/faker": "^9.3.0",
+    "cypress": "^13.17.0"
+  }
+}
