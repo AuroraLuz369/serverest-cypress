@@ -1,0 +1,7 @@
+{
+  "produtoBase": {
+    "descricao": "Produto de exemplo para testes automatizados",
+    "quantidade": 100
+  },
+  "_observacao": "Exemplo de estrutura de massa. Preço e nome são gerados dinamicamente pela fábrica de dados para garantir unicidade."
+}

@@ -1,0 +1,8 @@
+{
+  "usuarioBase": {
+    "nome": "Usuário Exemplo QA",
+    "password": "senhaSegura123",
+    "administrador": "true"
+  },
+  "_observacao": "Exemplo de estrutura de massa. Os testes usam a fábrica de dados dinâmica (cypress/utils/dataFactory.js) para gerar e-mails únicos e evitar conflitos na API pública."
+}
