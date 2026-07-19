@@ -9,53 +9,68 @@ const { gerarUsuario } = require('../utils/dataFactory');
 
 const apiUrl = () => Cypress.env('apiUrl');
 
+/**
+ * Executa uma requisição com retry automático em erros 5xx.
+ *
+ * O ServeRest é um ambiente público e compartilhado que, sob carga, pode
+ * responder transitoriamente com 503 (Service Unavailable). Este wrapper
+ * reduz a instabilidade decorrente do ambiente sem mascarar erros de negócio
+ * (4xx são retornados normalmente, o que preserva os cenários negativos).
+ */
+function requisicaoComRetry(options, tentativas = 3) {
+  const opts = { failOnStatusCode: false, ...options };
+  return cy.request(opts).then((resposta) => {
+    if (resposta.status >= 500 && tentativas > 1) {
+      cy.log(`API respondeu ${resposta.status}; tentando novamente (${tentativas - 1})`);
+      cy.wait(1000);
+      return requisicaoComRetry(options, tentativas - 1);
+    }
+    return resposta;
+  });
+}
+
 /** POST /usuarios — cria um usuário. Não falha automaticamente para permitir testes negativos. */
 Cypress.Commands.add('apiCriarUsuario', (usuario) =>
-  cy.request({
+  requisicaoComRetry({
     method: 'POST',
     url: `${apiUrl()}/usuarios`,
     body: usuario,
-    failOnStatusCode: false,
   })
 );
 
 /** DELETE /usuarios/:id — remove um usuário (usado em limpeza de massa). */
 Cypress.Commands.add('apiExcluirUsuario', (id) =>
-  cy.request({
+  requisicaoComRetry({
     method: 'DELETE',
     url: `${apiUrl()}/usuarios/${id}`,
-    failOnStatusCode: false,
   })
 );
 
 /** POST /login — autentica e retorna a resposta completa. */
 Cypress.Commands.add('apiLogin', (email, password) =>
-  cy.request({
+  requisicaoComRetry({
     method: 'POST',
     url: `${apiUrl()}/login`,
     body: { email, password },
-    failOnStatusCode: false,
   })
 );
 
 /** POST /produtos — cadastra um produto autenticado. */
 Cypress.Commands.add('apiCriarProduto', (token, produto) =>
-  cy.request({
+  requisicaoComRetry({
     method: 'POST',
     url: `${apiUrl()}/produtos`,
     headers: { authorization: token },
     body: produto,
-    failOnStatusCode: false,
   })
 );
 
 /** DELETE /produtos/:id — remove um produto (limpeza de massa). */
 Cypress.Commands.add('apiExcluirProduto', (token, id) =>
-  cy.request({
+  requisicaoComRetry({
     method: 'DELETE',
     url: `${apiUrl()}/produtos/${id}`,
     headers: { authorization: token },
-    failOnStatusCode: false,
   })
 );
 
@@ -81,4 +96,26 @@ Cypress.Commands.add('uiLogin', (email, password) => {
   cy.get('[data-testid="email"]').clear().type(email);
   cy.get('[data-testid="senha"]').clear().type(password, { log: false });
   cy.get('[data-testid="entrar"]').click();
+});
+
+/**
+ * Login programático: autentica via API e injeta o estado de sessão no
+ * localStorage que o front do ServeRest utiliza, abrindo a área logada.
+ *
+ * Usado em pré-condições (beforeEach) onde o objetivo do teste NÃO é validar
+ * o login em si. Isso deixa a suíte mais rápida e estável (não depende da
+ * chamada de login interna do app, sujeita a instabilidade do ambiente
+ * público). O login pela UI continua coberto em login.cy.js.
+ */
+Cypress.Commands.add('loginViaApi', (email, password, nome) => {
+  cy.apiLogin(email, password).then((resposta) => {
+    expect(resposta.status, 'login via API').to.eq(200);
+    cy.visit('/admin/home', {
+      onBeforeLoad(win) {
+        win.localStorage.setItem('serverest/userNome', nome);
+        win.localStorage.setItem('serverest/userEmail', email);
+        win.localStorage.setItem('serverest/userToken', resposta.body.authorization);
+      },
+    });
+  });
 });

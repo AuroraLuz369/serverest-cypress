@@ -10,9 +10,10 @@ describe('E2E | Cadastro de produto (admin)', () => {
 
   beforeEach(() => {
     // Massa de dados: novo admin por teste, garantindo isolamento.
+    // Login programático (a validação do login via UI está em login.cy.js).
     admin = gerarUsuario();
     cy.apiCriarUsuario(admin).its('status').should('eq', 201);
-    cy.uiLogin(admin.email, admin.password);
+    cy.loginViaApi(admin.email, admin.password, admin.nome);
     cy.contains('Bem Vindo').should('be.visible');
   });
 
