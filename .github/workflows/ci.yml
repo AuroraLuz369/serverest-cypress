@@ -7,6 +7,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Necessário para publicar o relatório Allure no GitHub Pages (branch gh-pages).
+permissions:
+  contents: write
+
 jobs:
   cypress-run:
     name: ${{ matrix.suite }} tests
@@ -32,6 +36,15 @@ jobs:
           browser: chrome
           spec: cypress/e2e/${{ matrix.suite }}/**/*.cy.js
 
+      - name: Publicar resultados do Allure (${{ matrix.suite }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.suite }}
+          path: allure-results
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Publicar evidências em caso de falha
         if: failure()
         uses: actions/upload-artifact@v4
@@ -42,3 +55,42 @@ jobs:
             cypress/videos
           if-no-files-found: ignore
           retention-days: 7
+
+  allure-report:
+    name: Relatório Allure
+    needs: cypress-run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java (necessário para o Allure CLI)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Baixar resultados das suítes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+
+      - name: Gerar relatório Allure
+        run: npx --yes allure-commandline generate allure-results --clean -o allure-report
+
+      - name: Publicar relatório como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 14
+
+      - name: Publicar relatório no GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./allure-report

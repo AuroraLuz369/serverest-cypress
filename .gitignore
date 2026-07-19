@@ -6,6 +6,10 @@ cypress/videos/
 cypress/screenshots/
 cypress/downloads/
 
+# Relatórios do Allure (gerados em execução)
+allure-results/
+allure-report/
+
 # Credenciais e configurações locais (NUNCA versionar)
 cypress.env.json
 

@@ -71,6 +71,20 @@ npm run test:api
 npm run test:ui
 ```
 
+### Relatório Allure
+Após executar os testes (que geram a pasta `allure-results/`):
+```bash
+# Gera o relatório HTML em ./allure-report
+npm run allure:generate
+
+# Abre o relatório no navegador
+npm run allure:open
+
+# Atalho: gera e abre em seguida
+npm run allure:report
+```
+> O CLI do Allure requer **Java** instalado na máquina.
+
 ---
 
 ## 🧱 Decisões técnicas
@@ -98,8 +112,8 @@ npm run test:ui
   próprio usuário de teste via API e obtém o token em tempo de execução.
 - A URL pública da API fica centralizada em `cypress/utils/config.js` (ponto
   único de manutenção), sem segredos embutidos.
-- `allowCypressEnv: false` na configuração: o código de navegador **não** tem
-  acesso a `Cypress.env()`, reduzindo a superfície de exposição de dados.
+- O nosso código de teste **não usa** `Cypress.env()`; o acesso permanece
+  habilitado apenas porque o plugin do Allure o utiliza internamente.
 - Senhas não são registradas nos logs do Cypress (`{ log: false }` no `type`).
 
 ## ⚙️ CI/CD
@@ -110,6 +124,8 @@ a cada `push`/`pull_request` na branch `main` (e sob demanda via `workflow_dispa
 - Usa a action oficial `cypress-io/github-action@v6`.
 - Executa as suítes **API** e **UI** em paralelo (matrix), isolando falhas.
 - Publica **screenshots/vídeos como artefatos** apenas quando há falha.
+- Gera o **relatório Allure** consolidado (job dedicado), publica como artefato
+  e o disponibiliza no **GitHub Pages** a cada execução na `main`.
 
 ---
 
