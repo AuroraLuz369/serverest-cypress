@@ -1,4 +1,5 @@
 const { gerarUsuario } = require('../../utils/dataFactory');
+const { API_URL } = require('../../utils/config');
 
 /**
  * API - /usuarios.
@@ -6,7 +7,7 @@ const { gerarUsuario } = require('../../utils/dataFactory');
  * Cada teste limpa a massa que cria (DELETE), mantendo o ambiente íntegro.
  */
 describe('API | /usuarios', () => {
-  const apiUrl = Cypress.env('apiUrl');
+  const apiUrl = API_URL;
 
   it('POST - deve cadastrar um novo usuário (201)', () => {
     const usuario = gerarUsuario();

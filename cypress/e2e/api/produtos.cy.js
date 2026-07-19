@@ -1,4 +1,5 @@
 const { gerarProduto } = require('../../utils/dataFactory');
+const { API_URL } = require('../../utils/config');
 
 /**
  * API - POST /produtos (rota protegida por token de administrador).
@@ -6,7 +7,7 @@ const { gerarProduto } = require('../../utils/dataFactory');
  * nome de produto duplicado (negativos).
  */
 describe('API | POST /produtos (autenticado)', () => {
-  const apiUrl = Cypress.env('apiUrl');
+  const apiUrl = API_URL;
   let token;
 
   before(() => {

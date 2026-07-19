@@ -1,6 +1,11 @@
 const { defineConfig } = require('cypress');
 
 module.exports = defineConfig({
+  // Cypress 15: impede que código de navegador leia Cypress.env().
+  // Não usamos Cypress.env(); a configuração pública fica em
+  // cypress/utils/config.js e as credenciais são geradas em runtime.
+  allowCypressEnv: false,
+
   e2e: {
     // URL base do front-end (usada pelo cy.visit)
     baseUrl: 'https://front.serverest.dev',
@@ -21,19 +26,6 @@ module.exports = defineConfig({
     retries: {
       runMode: 2,
       openMode: 0,
-    },
-
-    // Variáveis de ambiente com valores padrão.
-    // Podem ser sobrescritas por cypress.env.json (local) ou por
-    // variáveis CYPRESS_* no CI, sem expor dados sensíveis no código.
-    env: {
-      apiUrl: 'https://serverest.dev',
-    },
-
-    setupNodeEvents(on, config) {
-      // Permite sobrescrever a URL da API via variável de ambiente do sistema
-      config.env.apiUrl = process.env.SERVEREST_API_URL || config.env.apiUrl;
-      return config;
     },
   },
 });

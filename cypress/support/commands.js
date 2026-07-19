@@ -1,4 +1,5 @@
 const { gerarUsuario } = require('../utils/dataFactory');
+const { API_URL } = require('../utils/config');
 
 /**
  * Comandos customizados do Cypress.
@@ -7,7 +8,7 @@ const { gerarUsuario } = require('../utils/dataFactory');
  * mantendo os specs focados na intenção do teste (padrão "given/when/then").
  */
 
-const apiUrl = () => Cypress.env('apiUrl');
+const apiUrl = () => API_URL;
 
 /**
  * Executa uma requisição com retry automático em erros 5xx.

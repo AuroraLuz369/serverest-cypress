@@ -1,4 +1,5 @@
 const { gerarUsuario } = require('../../utils/dataFactory');
+const { API_URL } = require('../../utils/config');
 
 /**
  * API - POST /login.
@@ -6,7 +7,7 @@ const { gerarUsuario } = require('../../utils/dataFactory');
  * ausência de campos obrigatórios (negativos).
  */
 describe('API | POST /login', () => {
-  const apiUrl = Cypress.env('apiUrl');
+  const apiUrl = API_URL;
   let usuario;
 
   before(() => {

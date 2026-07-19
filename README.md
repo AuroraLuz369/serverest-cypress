@@ -36,9 +36,9 @@ serverest-cypress/
 │  │  ├─ commands.js                # Comandos customizados reutilizáveis
 │  │  └─ e2e.js                     # Bootstrap dos testes
 │  └─ utils/
+│     ├─ config.js                 # Configuração central (URL pública da API)
 │     └─ dataFactory.js             # Fábrica de massa de dados dinâmica (faker)
 ├─ cypress.config.js               # Configuração do Cypress
-├─ cypress.env.example.json        # Modelo de configuração local (copiar p/ cypress.env.json)
 ├─ package.json
 └─ README.md
 ```
@@ -96,10 +96,10 @@ npm run test:ui
 
 - **Nenhuma credencial é versionada.** Cada execução **cria dinamicamente** seu
   próprio usuário de teste via API e obtém o token em tempo de execução.
-- Configurações sensíveis ficam em `cypress.env.json`, que é **ignorado pelo git**
-  (`.gitignore`). Um modelo público está em `cypress.env.example.json`.
-- A URL da API pode ser sobrescrita por variável de ambiente
-  (`SERVEREST_API_URL`) ou por variáveis `CYPRESS_*` no CI.
+- A URL pública da API fica centralizada em `cypress/utils/config.js` (ponto
+  único de manutenção), sem segredos embutidos.
+- `allowCypressEnv: false` na configuração: o código de navegador **não** tem
+  acesso a `Cypress.env()`, reduzindo a superfície de exposição de dados.
 - Senhas não são registradas nos logs do Cypress (`{ log: false }` no `type`).
 
 ## ⚙️ CI/CD
